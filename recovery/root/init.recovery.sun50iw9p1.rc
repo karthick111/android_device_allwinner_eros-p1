@@ -1,3 +1,6 @@
 on early-init
     setprop sys.usb.configfs 1
     setprop sys.usb.controller 5100000.udc-controller
+
+on init
+    copy /sys/devices/platform/soc/usbc0/usb_device /dev/null

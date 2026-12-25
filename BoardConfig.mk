@@ -23,7 +23,7 @@ BOARD_KERNEL_PAGESIZE := 2048
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt
-BOARD_KERNEL_CMDLINE := selinux=1 androidboot.dtbo_idx=0,1,2 firmware_class.path=/vendor/etc/firmware buildvariant=userdebug
+BOARD_KERNEL_CMDLINE := androidboot.hardware=sun50iw9p1 selinux=1 androidboot.dtbo_idx=0,1,2 firmware_class.path=/vendor/etc/firmware buildvariant=userdebug
 BOARD_MKBOOTIMG_ARGS := --header_version 2 --kernel_offset 0x40080000 --ramdisk_offset 0x43000000 --second_offset 0x00000000 --tags_offset 0x40000100 --dtb_offset 0x44000000
 
 BOARD_FLASH_BLOCK_SIZE := 131072

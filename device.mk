@@ -74,5 +74,8 @@ PRODUCT_SUPPORTS_TUNER := false
 # Inherit Android TV Leanback packages
 $(call inherit-product, device/google/atv/products/atv_base.mk)
 
+# Inherit 2GB Dalvik heap configuration
+$(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+
 # Inherit vendor proprietary blobs
 $(call inherit-product, vendor/allwinner/eros-p1/eros_p1-vendor.mk)

@@ -64,6 +64,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     wifi.interface=wlan0
 
 PRODUCT_PACKAGES += x9_ir_tv
+PRODUCT_PACKAGES += x9_display_margin
 PRODUCT_PACKAGES += X9Display
 
 # TV & Shipping API Level

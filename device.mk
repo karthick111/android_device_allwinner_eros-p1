@@ -62,6 +62,12 @@ PRODUCT_PROPERTY_OVERRIDES += \
     persist.vendor.usb0device=0 \
     wifi.interface=wlan0
 
+# TV & Shipping API Level
+PRODUCT_SHIPPING_API_LEVEL := 29
+PRODUCT_SUPPORTS_CAMERA := false
+USE_OEM_TV_APP := false
+PRODUCT_SUPPORTS_TUNER := false
+
 # Inherit Android TV Leanback packages
 $(call inherit-product, device/google/atv/products/atv_base.mk)
 

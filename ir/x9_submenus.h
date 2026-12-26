@@ -35,6 +35,13 @@ static void start_submenus(void){
     CHECK(ioctl(touch,UI_DEV_CREATE));
 }
 static void gesture(int x,int y,int dx,int dy){
+    // evdev suppresses unchanged ABS axes across contacts. TWRP needs both
+    // coordinates on touch-down, including consecutive rows in one column.
+    static int last_x=-1,last_y=-1;
+    int start_x=x==last_x ? (x==1279 ? x-1 : x+1) : x;
+    int start_y=y==last_y ? (y==719 ? y-1 : y+1) : y;
+    last_x=(dx || dy) ? x+dx : start_x;
+    last_y=(dx || dy) ? y+dy : start_y;
     int old=out; out=touch;
     emit(EV_KEY,BTN_TOUCH,1);
     emit(EV_ABS,ABS_MT_SLOT,0);
@@ -42,8 +49,8 @@ static void gesture(int x,int y,int dx,int dy){
     emit(EV_ABS,ABS_MT_TOUCH_MAJOR,8);
     int steps=dx?24:dy?16:1;
     for(int i=0;i<=steps;i++){
-        emit(EV_ABS,ABS_MT_POSITION_X,x+dx*i/steps);
-        emit(EV_ABS,ABS_MT_POSITION_Y,y+dy*i/steps);
+        emit(EV_ABS,ABS_MT_POSITION_X,i && (dx || dy) ? x+dx*i/steps : start_x);
+        emit(EV_ABS,ABS_MT_POSITION_Y,i && (dx || dy) ? y+dy*i/steps : start_y);
         emit(EV_SYN,SYN_REPORT,0);
         usleep(18000);
     }
@@ -176,7 +183,10 @@ static int navigate(int key,int repeat){
     }
     int terminal=!strcmp(name,"terminalcommand");
     if(key==19 && focus){
-        if(now()-lastTap<(terminal?190:550))return 1;
+        int checkbox=(!strcmp(name,"backup") && (focus->scroll==1 ||
+                      (focus->id>=8 && focus->id<=10))) ||
+                     (!strcmp(name,"settings") && focus->scroll==1);
+        if(now()-lastTap<(terminal?190:checkbox?200:550))return 1;
         lastTap=now();
         gesture(focus->x+focus->w/2,focus->y+focus->h/2,0,0);
         redraw_focus();

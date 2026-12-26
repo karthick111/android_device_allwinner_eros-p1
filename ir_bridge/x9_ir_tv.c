@@ -4,9 +4,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 static int ufd = -1;
+
+static long long now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+}
 
 static void emit_event(int type, int code, int value) {
     struct input_event ev;
@@ -32,33 +39,33 @@ static void send_rel(int dx, int dy) {
 
 static int map_fe01_key(int scancode) {
     switch (scancode) {
-        case 22: return KEY_UP;
-        case 26: return KEY_DOWN;
-        case 81: return KEY_LEFT;
-        case 80: return KEY_RIGHT;
-        case 19: return KEY_ENTER;
-        case 25: return KEY_BACK;
-        case 17: return KEY_HOMEPAGE;
-        case 76: return KEY_MENU;
-        case 64: return KEY_POWER;
-        case 24: return KEY_VOLUMEUP;
-        case 16: return KEY_VOLUMEDOWN;
-        case 65: return KEY_MUTE;
-        case 66: return KEY_BACKSPACE;
-        case 85: return KEY_PREVIOUSSONG;
-        case 90: return KEY_PLAYPAUSE;
-        case 82: return KEY_STOPCD;
-        case 84: return KEY_NEXTSONG;
-        case 1:  return KEY_0;
-        case 78: return KEY_1;
-        case 13: return KEY_2;
-        case 12: return KEY_3;
-        case 74: return KEY_4;
-        case 9:  return KEY_5;
-        case 8:  return KEY_6;
-        case 70: return KEY_7;
-        case 5:  return KEY_8;
-        case 4:  return KEY_9;
+        case 22:  return KEY_UP;
+        case 26:  return KEY_DOWN;
+        case 81:  return KEY_LEFT;
+        case 80:  return KEY_RIGHT;
+        case 19:  return KEY_ENTER;
+        case 25:  return KEY_BACK;
+        case 17:  return KEY_HOMEPAGE;
+        case 76:  return KEY_MENU;
+        case 64:  return KEY_POWER;
+        case 24:  return KEY_VOLUMEUP;
+        case 16:  return KEY_VOLUMEDOWN;
+        case 65:  return KEY_MUTE;
+        case 66:  return KEY_BACKSPACE;
+        case 85:  return KEY_PREVIOUSSONG;
+        case 90:  return KEY_PLAYPAUSE;
+        case 82:  return KEY_STOPCD;
+        case 84:  return KEY_NEXTSONG;
+        case 1:   return KEY_0;
+        case 78:  return KEY_1;
+        case 13:  return KEY_2;
+        case 12:  return KEY_3;
+        case 74:  return KEY_4;
+        case 9:   return KEY_5;
+        case 8:   return KEY_6;
+        case 70:  return KEY_7;
+        case 5:   return KEY_8;
+        case 4:   return KEY_9;
         case 94:  return KEY_PAGEUP;
         case 92:  return KEY_PAGEDOWN;
         case 15:  return KEY_APPSELECT;
@@ -123,10 +130,14 @@ int main(void) {
     int mouse_mode = 0;
     int held_scancode = -1;
     int active_key = -1;
+    long long down_at = 0;
     struct pollfd pfd = { .fd = ir_fd, .events = POLLIN };
 
     for (;;) {
-        int timeout = (mouse_mode && held_scancode >= 0) ? 25 : -1;
+        int timeout = -1;
+        if (mouse_mode && held_scancode >= 0) timeout = 25;
+        else if (active_key >= 0) timeout = 150;
+
         int ret = poll(&pfd, 1, timeout);
         if (ret < 0) break;
 
@@ -150,12 +161,18 @@ int main(void) {
             }
             if (state != 1) continue;
 
+            if (active_key >= 0) {
+                send_key(active_key, 0);
+                active_key = -1;
+            }
+
             if (code == 0) {
                 mouse_mode = !mouse_mode;
                 continue;
             }
 
             held_scancode = code;
+            down_at = now_ms();
             if (mouse_mode) {
                 if (code == 22) { send_rel(0, -16); continue; }
                 if (code == 26) { send_rel(0, 16);  continue; }
@@ -173,11 +190,17 @@ int main(void) {
                 active_key = k;
                 send_key(k, 1);
             }
-        } else if (mouse_mode && held_scancode >= 0) {
-            if (held_scancode == 22) send_rel(0, -24);
-            else if (held_scancode == 26) send_rel(0, 24);
-            else if (held_scancode == 81) send_rel(-24, 0);
-            else if (held_scancode == 80) send_rel(24, 0);
+        } else {
+            if (mouse_mode && held_scancode >= 0) {
+                if (held_scancode == 22) send_rel(0, -24);
+                else if (held_scancode == 26) send_rel(0, 24);
+                else if (held_scancode == 81) send_rel(-24, 0);
+                else if (held_scancode == 80) send_rel(24, 0);
+            } else if (active_key >= 0 && now_ms() - down_at >= 300) {
+                send_key(active_key, 0);
+                active_key = -1;
+                held_scancode = -1;
+            }
         }
     }
     return 0;

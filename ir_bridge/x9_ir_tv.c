@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 static int ufd = -1;
+static int mouse_fd = -1;
 
 static long long now_ms(void) {
     struct timespec ts;
@@ -16,26 +17,56 @@ static long long now_ms(void) {
     return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
 }
 
-static void emit_event(int type, int code, int value) {
+static void emit_event(int fd, int type, int code, int value) {
     struct input_event ev;
     memset(&ev, 0, sizeof(ev));
     ev.type = type;
     ev.code = code;
     ev.value = value;
-    if (write(ufd, &ev, sizeof(ev)) != sizeof(ev)) {
+    if (write(fd, &ev, sizeof(ev)) != sizeof(ev)) {
         _exit(2);
     }
 }
 
 static void send_key(int code, int value) {
-    emit_event(EV_KEY, code, value);
-    emit_event(EV_SYN, SYN_REPORT, 0);
+    int fd = code == BTN_LEFT ? mouse_fd : ufd;
+    emit_event(fd, EV_KEY, code, value);
+    emit_event(fd, EV_SYN, SYN_REPORT, 0);
 }
 
 static void send_rel(int dx, int dy) {
-    if (dx) emit_event(EV_REL, REL_X, dx);
-    if (dy) emit_event(EV_REL, REL_Y, dy);
-    emit_event(EV_SYN, SYN_REPORT, 0);
+    if (dx) emit_event(mouse_fd, EV_REL, REL_X, dx);
+    if (dy) emit_event(mouse_fd, EV_REL, REL_Y, dy);
+    emit_event(mouse_fd, EV_SYN, SYN_REPORT, 0);
+}
+
+// Keep the keyboard registered across mode changes. Removing the last
+// pointer device lets Android dispose of its cursor without an idle delay.
+static void toggle_mouse(void) {
+    if (mouse_fd >= 0) {
+        ioctl(mouse_fd, UI_DEV_DESTROY);
+        close(mouse_fd);
+        mouse_fd = -1;
+        return;
+    }
+
+    int fd = open("/dev/uinput", O_WRONLY | O_NONBLOCK);
+    if (fd < 0) return;
+    struct uinput_user_dev mouse; memset(&mouse, 0, sizeof(mouse));
+    snprintf(mouse.name, sizeof(mouse.name), "X9 IR Mouse");
+    mouse.id.bustype = BUS_VIRTUAL;
+    mouse.id.version = 1;
+    if (ioctl(fd, UI_SET_EVBIT, EV_KEY) < 0 ||
+        ioctl(fd, UI_SET_KEYBIT, BTN_LEFT) < 0 ||
+        ioctl(fd, UI_SET_EVBIT, EV_REL) < 0 ||
+        ioctl(fd, UI_SET_RELBIT, REL_X) < 0 ||
+        ioctl(fd, UI_SET_RELBIT, REL_Y) < 0 ||
+        write(fd, &mouse, sizeof(mouse)) != sizeof(mouse) ||
+        ioctl(fd, UI_DEV_CREATE) < 0) {
+        close(fd);
+        return;
+    }
+    mouse_fd = fd;
 }
 
 static int map_fe01_key(int scancode) {
@@ -107,7 +138,6 @@ int main(void) {
     if (ufd < 0) return 2;
 
     ioctl(ufd, UI_SET_EVBIT, EV_KEY);
-    ioctl(ufd, UI_SET_KEYBIT, BTN_LEFT);
     static const int keys[] = {
         KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER,
         KEY_BACK, KEY_HOMEPAGE, KEY_MENU, KEY_POWER,
@@ -120,9 +150,6 @@ int main(void) {
     for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
         ioctl(ufd, UI_SET_KEYBIT, keys[i]);
     }
-    ioctl(ufd, UI_SET_EVBIT, EV_REL);
-    ioctl(ufd, UI_SET_RELBIT, REL_X);
-    ioctl(ufd, UI_SET_RELBIT, REL_Y);
 
     struct uinput_user_dev udev;
     memset(&udev, 0, sizeof(udev));
@@ -132,7 +159,6 @@ int main(void) {
     if (write(ufd, &udev, sizeof(udev)) != sizeof(udev)) return 3;
     if (ioctl(ufd, UI_DEV_CREATE) < 0) return 4;
 
-    int mouse_mode = 0;
     int held_scancode = -1;
     int active_key = -1;
     long long release_at = 0;
@@ -147,7 +173,7 @@ int main(void) {
                 held_scancode = active_key = -1;
                 continue;
             }
-            if (mouse_mode && is_direction(held_scancode) && timeout > 25)
+            if (mouse_fd >= 0 && is_direction(held_scancode) && timeout > 25)
                 timeout = 25;
         }
 
@@ -176,7 +202,7 @@ int main(void) {
             // sunxi-ir sends one down and one up for a sustained press.
             // Keep the D-pad down for Android's native repeat. Bound lost
             // releases, retaining the shorter guard for one-shot keys.
-            int guard_ms = is_direction(code) || (mouse_mode && code == 19)
+            int guard_ms = is_direction(code) || (mouse_fd >= 0 && code == 19)
                                ? 10000 : 300;
             if (code == held_scancode && (state == 1 || state == 2)) {
                 release_at = now_ms() + guard_ms;
@@ -192,11 +218,11 @@ int main(void) {
             held_scancode = code;
             release_at = now_ms() + guard_ms;
             if (code == 0) {
-                mouse_mode = !mouse_mode;
+                toggle_mouse();
                 continue;
             }
 
-            if (mouse_mode) {
+            if (mouse_fd >= 0) {
                 if (code == 22) { send_rel(0, -16); continue; }
                 if (code == 26) { send_rel(0, 16);  continue; }
                 if (code == 81) { send_rel(-16, 0); continue; }
@@ -214,7 +240,7 @@ int main(void) {
                 send_key(k, 1);
             }
         } else {
-            if (mouse_mode && is_direction(held_scancode) && now_ms() < release_at) {
+            if (mouse_fd >= 0 && is_direction(held_scancode) && now_ms() < release_at) {
                 if (held_scancode == 22) send_rel(0, -24);
                 else if (held_scancode == 26) send_rel(0, 24);
                 else if (held_scancode == 81) send_rel(-24, 0);

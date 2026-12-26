@@ -35,6 +35,8 @@ on boot
 
     chown system system /sys/class/gpio_sw/normal_led/light
     chmod 0666 /sys/class/gpio_sw/normal_led/light
+    chown system system /sys/class/gpio_sw/network_led/light
+    chmod 0666 /sys/class/gpio_sw/network_led/light
     chown system system /sys/class/gpio_sw/standby_led/light
     chmod 0666 /sys/class/gpio_sw/standby_led/light
 

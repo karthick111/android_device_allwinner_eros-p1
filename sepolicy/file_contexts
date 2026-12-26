@@ -1,8 +1,11 @@
 # Graphics & Video
-/dev/mali0              u:object_r:gpu_device:s0
-/dev/cedar_dev          u:object_r:video_device:s0
-/dev/disp               u:object_r:graphics_device:s0
-/dev/g2d                u:object_r:graphics_device:s0
+/dev/mali0                                              u:object_r:gpu_device:s0
+/dev/cedar_dev                                          u:object_r:video_device:s0
+/dev/disp                                               u:object_r:graphics_device:s0
+/dev/g2d                                                u:object_r:graphics_device:s0
+/vendor/lib(64)?/hw/gralloc\.cupid\.so                  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/hw/android\.hardware\.graphics\.mapper@.*\.so  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/egl/.*\.so                             u:object_r:same_process_hal_file:s0
 
 # SeekWave Bluetooth
 /dev/BTCMD              u:object_r:hci_attach_dev:s0

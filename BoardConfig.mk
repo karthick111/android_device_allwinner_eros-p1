@@ -92,6 +92,9 @@ BOARD_HAVE_BLUETOOTH_BCM := true
 # Audio
 USE_XML_AUDIO_POLICY_CONF := 1
 
+# SELinux
+BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy
+
 # Inherit proprietary blobs definitions
 -include vendor/allwinner/eros-p1/BoardConfigVendor.mk
 

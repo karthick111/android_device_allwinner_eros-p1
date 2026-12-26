@@ -1,0 +1,15 @@
+# Graphics & Video
+/dev/mali0              u:object_r:gpu_device:s0
+/dev/cedar_dev          u:object_r:video_device:s0
+/dev/disp               u:object_r:graphics_device:s0
+/dev/g2d                u:object_r:graphics_device:s0
+
+# SeekWave Bluetooth
+/dev/BTCMD              u:object_r:hci_attach_dev:s0
+/dev/BTDATA             u:object_r:hci_attach_dev:s0
+/dev/BTAUDIO            u:object_r:hci_attach_dev:s0
+/dev/BTBOOT             u:object_r:hci_attach_dev:s0
+/dev/BTISOC             u:object_r:hci_attach_dev:s0
+
+# X9 IR Remote Bridge
+/vendor/bin/x9_ir_tv    u:object_r:x9_ir_tv_exec:s0

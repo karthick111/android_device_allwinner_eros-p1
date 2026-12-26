@@ -11,6 +11,10 @@
 static int ufd = -1;
 static int mouse_fd = -1;
 
+// uinput has no feedback about Android's accelerated pointer position.
+// Allow a full vertical traverse on the X9 before switching to wheel input.
+enum { SCROLL_DELAY_MS = 1200, SCROLL_INTERVAL_MS = 150 };
+
 static long long now_ms(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -40,6 +44,11 @@ static void send_rel(int dx, int dy) {
     emit_event(mouse_fd, EV_SYN, SYN_REPORT, 0);
 }
 
+static void scroll_vertical(int code) {
+    emit_event(mouse_fd, EV_REL, REL_WHEEL, code == 22 ? 1 : -1);
+    emit_event(mouse_fd, EV_SYN, SYN_REPORT, 0);
+}
+
 // Keep the keyboard registered across mode changes. Removing the last
 // pointer device lets Android dispose of its cursor without an idle delay.
 static void toggle_mouse(void) {
@@ -61,6 +70,7 @@ static void toggle_mouse(void) {
         ioctl(fd, UI_SET_EVBIT, EV_REL) < 0 ||
         ioctl(fd, UI_SET_RELBIT, REL_X) < 0 ||
         ioctl(fd, UI_SET_RELBIT, REL_Y) < 0 ||
+        ioctl(fd, UI_SET_RELBIT, REL_WHEEL) < 0 ||
         write(fd, &mouse, sizeof(mouse)) != sizeof(mouse) ||
         ioctl(fd, UI_DEV_CREATE) < 0) {
         close(fd);
@@ -162,6 +172,7 @@ int main(void) {
     int held_scancode = -1;
     int active_key = -1;
     long long release_at = 0;
+    long long scroll_start = 0, next_scroll = 0;
     struct pollfd pfd = { .fd = ir_fd, .events = POLLIN };
 
     for (;;) {
@@ -223,6 +234,8 @@ int main(void) {
             }
 
             if (mouse_fd >= 0) {
+                if (code == 22 || code == 26)
+                    scroll_start = next_scroll = now_ms() + SCROLL_DELAY_MS;
                 if (code == 22) { send_rel(0, -16); continue; }
                 if (code == 26) { send_rel(0, 16);  continue; }
                 if (code == 81) { send_rel(-16, 0); continue; }
@@ -241,7 +254,13 @@ int main(void) {
             }
         } else {
             if (mouse_fd >= 0 && is_direction(held_scancode) && now_ms() < release_at) {
-                if (held_scancode == 22) send_rel(0, -24);
+                long long now = now_ms();
+                if ((held_scancode == 22 || held_scancode == 26) && now >= scroll_start) {
+                    if (now >= next_scroll) {
+                        scroll_vertical(held_scancode);
+                        next_scroll = now + SCROLL_INTERVAL_MS;
+                    }
+                } else if (held_scancode == 22) send_rel(0, -24);
                 else if (held_scancode == 26) send_rel(0, 24);
                 else if (held_scancode == 81) send_rel(-24, 0);
                 else if (held_scancode == 80) send_rel(24, 0);

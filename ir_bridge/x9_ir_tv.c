@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -76,6 +77,10 @@ static int map_fe01_key(int scancode) {
     }
 }
 
+static int is_direction(int code) {
+    return code == 22 || code == 26 || code == 81 || code == 80;
+}
+
 static int open_sunxi_ir(void) {
     for (int retry = 0; retry < 20; retry++) {
         for (int i = 0; i < 32; i++) {
@@ -130,13 +135,21 @@ int main(void) {
     int mouse_mode = 0;
     int held_scancode = -1;
     int active_key = -1;
-    long long down_at = 0;
+    long long release_at = 0;
     struct pollfd pfd = { .fd = ir_fd, .events = POLLIN };
 
     for (;;) {
         int timeout = -1;
-        if (mouse_mode && held_scancode >= 0) timeout = 25;
-        else if (active_key >= 0) timeout = 150;
+        if (held_scancode >= 0) {
+            timeout = (int)(release_at - now_ms());
+            if (timeout <= 0) {
+                if (active_key >= 0) send_key(active_key, 0);
+                held_scancode = active_key = -1;
+                continue;
+            }
+            if (mouse_mode && is_direction(held_scancode) && timeout > 25)
+                timeout = 25;
+        }
 
         int ret = poll(&pfd, 1, timeout);
         if (ret < 0) break;
@@ -152,11 +165,21 @@ int main(void) {
             int state = ((unsigned int)ev.value) >> 24;
 
             if (state == 0) {
+                if (code != held_scancode) continue;
                 if (active_key >= 0) {
                     send_key(active_key, 0);
                     active_key = -1;
                 }
-                if (code == held_scancode) held_scancode = -1;
+                held_scancode = -1;
+                continue;
+            }
+            // sunxi-ir sends one down and one up for a sustained press.
+            // Keep the D-pad down for Android's native repeat. Bound lost
+            // releases, retaining the shorter guard for one-shot keys.
+            int guard_ms = is_direction(code) || (mouse_mode && code == 19)
+                               ? 10000 : 300;
+            if (code == held_scancode && (state == 1 || state == 2)) {
+                release_at = now_ms() + guard_ms;
                 continue;
             }
             if (state != 1) continue;
@@ -166,13 +189,13 @@ int main(void) {
                 active_key = -1;
             }
 
+            held_scancode = code;
+            release_at = now_ms() + guard_ms;
             if (code == 0) {
                 mouse_mode = !mouse_mode;
                 continue;
             }
 
-            held_scancode = code;
-            down_at = now_ms();
             if (mouse_mode) {
                 if (code == 22) { send_rel(0, -16); continue; }
                 if (code == 26) { send_rel(0, 16);  continue; }
@@ -191,15 +214,11 @@ int main(void) {
                 send_key(k, 1);
             }
         } else {
-            if (mouse_mode && held_scancode >= 0) {
+            if (mouse_mode && is_direction(held_scancode) && now_ms() < release_at) {
                 if (held_scancode == 22) send_rel(0, -24);
                 else if (held_scancode == 26) send_rel(0, 24);
                 else if (held_scancode == 81) send_rel(-24, 0);
                 else if (held_scancode == 80) send_rel(24, 0);
-            } else if (active_key >= 0 && now_ms() - down_at >= 300) {
-                send_key(active_key, 0);
-                active_key = -1;
-                held_scancode = -1;
             }
         }
     }

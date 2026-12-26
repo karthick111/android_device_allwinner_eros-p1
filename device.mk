@@ -19,16 +19,10 @@ DEVICE_PATH := device/allwinner/eros-p1
 # Overlays
 DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay
 
-# Permissions
+# The vendor dump and ATV base already declare Leanback, USB, LAN and radios.
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.audio.output.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.output.xml \
-    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
-    frameworks/native/data/etc/android.hardware.ethernet.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.ethernet.xml \
-    frameworks/native/data/etc/android.hardware.hdmi.cec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.hdmi.cec.xml \
-    frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
-    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
-    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
-    frameworks/native/data/etc/android.software.leanback.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.software.leanback.xml
+    frameworks/native/data/etc/android.hardware.hdmi.cec.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.hdmi.cec.xml
 
 # Rootdir & Init scripts
 PRODUCT_COPY_FILES += \
@@ -58,6 +52,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.product.device=eros-p1 \
     ro.board.platform=cupid \
     ro.hardware=sun50iw9p1 \
+    ro.hdmi.device_type=4 \
+    ro.opengles.version=196610 \
+    vendor.audio.output.active=AUDIO_CODEC,AUDIO_HDMI,AUDIO_SPDIF \
+    vendor.audio.input.active=AUDIO_AC107 \
+    persist.vendor.bluetooth_port=/dev/ttyS1 \
+    ro.bt.bdaddr_path=/sys/class/addr_mgt/addr_bt \
+    ro.frp.pst=/dev/block/by-name/frp \
     persist.sys.timezone=Asia/Kolkata \
     persist.vendor.usb0device=0 \
     wifi.interface=wlan0

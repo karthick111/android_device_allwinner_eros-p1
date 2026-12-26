@@ -21,6 +21,7 @@ $(call inherit-product, device/allwinner/eros-p1/device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tv.mk)
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_CHARACTERISTICS := tv
 
 PRODUCT_NAME := lineage_eros_p1
 PRODUCT_DEVICE := eros-p1

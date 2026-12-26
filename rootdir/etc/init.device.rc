@@ -54,6 +54,11 @@ service hdcptool /vendor/bin/hdcptool.sh
     disabled
     oneshot
 
+service x9_ir_tv /vendor/bin/x9_ir_tv
+    class main
+    user root
+    group input
+
 on late-fs
 ### csi module
     insmod /vendor/modules/videobuf2-core.ko

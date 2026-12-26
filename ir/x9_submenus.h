@@ -183,12 +183,22 @@ static int navigate(int key,int repeat){
     }
     int terminal=!strcmp(name,"terminalcommand");
     if(key==19 && focus){
+        int sideload=!strcmp(name,"sideload");
+        if(focus->scroll==3){
+            // A dedicated OK press on the highlighted start slider only.
+            if(sideload && focus->id==2 && !repeat && marked(focus,offset)){
+                gesture(focus->x+70,focus->y+focus->h/2,focus->w-100,0);
+                focus=NULL;
+            }
+            return 1;
+        }
         int checkbox=(!strcmp(name,"backup") && (focus->scroll==1 ||
                       (focus->id>=8 && focus->id<=10))) ||
                      (!strcmp(name,"settings") && focus->scroll==1);
-        if(now()-lastTap<(terminal?190:checkbox?200:550))return 1;
+        if(now()-lastTap<(terminal?190:(checkbox || sideload)?200:550))return 1;
         lastTap=now();
-        gesture(focus->x+focus->w/2,focus->y+focus->h/2,0,0);
+        // The two sideload checkbox hit areas end at their text labels.
+        gesture(focus->x+(sideload?12:focus->w/2),focus->y+focus->h/2,0,0);
         redraw_focus();
         return 1;
     }
@@ -209,7 +219,7 @@ static int navigate(int key,int repeat){
             if(vert && t->x<focus->x+focus->w && focus->x<t->x+t->w)across/=6;
             cost=along+3*across;
         }
-        if(!focus && t->scroll==2)continue;
+        if(!focus && t->scroll>=2)continue;
         if((!best || cost<score) && (terminal || visible(t,offset))){best=t;score=cost;}
     }
     if(!best)return focus!=NULL;

@@ -7328,7 +7328,14 @@ edi				<conditions>
 <fill color="#41F0FF"><condition var1="x9focus_sideload" var2="2"/><placement x="48" y="312" w="857" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_sideload" var2="2"/><placement x="48" y="375" w="857" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_sideload" var2="2"/><placement x="48" y="312" w="5" h="69"/></fill>
-<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="2"/><placement x="900" y="312" w="5" h="69"/></fill></page>
+<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="2"/><placement x="900" y="312" w="5" h="69"/></fill>
+<action><touch key="706"/><action function="set">x9focus_sideload=3</action></action>
+<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="3"/><placement x="552" y="912" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="3"/><placement x="552" y="1050" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="3"/><placement x="552" y="912" w="6" h="144"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_sideload" var2="3"/><placement x="1362" y="912" w="6" h="144"/></fill>
+<text style="text_m"><condition var1="x9focus_sideload" var2="3"/><placement x="552" y="1068"/><text>Press OK to start ADB Sideload</text></text>
+</page>
 
 		<page name="fixcontexts">
 			<template name="page"/>

@@ -195,6 +195,7 @@ copylog 0 43 206 548 43 0
 copylog 1 43 261 548 43 0
 sideload 0 56 152 548 39 0
 sideload 1 56 193 548 39 0
+sideload 2 379 539 522 82 3
 restore 0 56 181 888 40 1
 restore 1 56 223 888 40 1
 restore 2 56 265 888 40 1

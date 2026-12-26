@@ -25,3 +25,17 @@ Test the guard offline with a host C compiler. Never confirm a wipe for navigati
 cc tools/test_wipe.c -o /tmp/x9-test-wipe
 /tmp/x9-test-wipe
 ~~~
+
+## Recovery AVB
+
+The standalone 32 MiB recovery uses the public AOSP RSA-4096 development key.
+Anyone can sign with this key. Verification against it checks packaging and
+does not establish OEM trust or guarantee bootloader acceptance. The recovery
+build does not require flashing a replacement vbmeta partition.
+
+From the initialized TWRP build environment, keep the filename `recovery.img`
+when verifying the recovery descriptor.
+
+```sh
+avbtool verify_image --image out/target/product/eros-p1/recovery.img --key external/avb/test/data/testkey_rsa4096.pem
+```

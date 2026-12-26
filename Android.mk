@@ -1,0 +1,13 @@
+LOCAL_PATH := $(call my-dir)
+
+ifeq ($(TARGET_DEVICE),eros-p1)
+include $(CLEAR_VARS)
+LOCAL_MODULE := x9-nav
+LOCAL_MODULE_TAGS := optional
+LOCAL_SRC_FILES := ir/x9_ir.c
+LOCAL_MODULE_PATH := $(TARGET_RECOVERY_ROOT_OUT)/system/bin
+LOCAL_FORCE_STATIC_EXECUTABLE := true
+LOCAL_STATIC_LIBRARIES := libc
+LOCAL_CFLAGS := -Wall -Wextra
+include $(BUILD_EXECUTABLE)
+endif

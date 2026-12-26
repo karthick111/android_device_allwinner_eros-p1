@@ -4,3 +4,12 @@ on early-init
 
 on init
     copy /sys/devices/platform/soc/usbc0/usb_device /dev/null
+
+service x9nav /system/bin/sh /system/etc/x9-start.sh
+    class default
+    disabled
+    oneshot
+    seclabel u:r:su:s0
+
+on property:init.svc.recovery=running
+    start x9nav

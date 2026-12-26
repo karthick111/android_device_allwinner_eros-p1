@@ -59,7 +59,13 @@ static int map_fe01_key(int scancode) {
         case 70: return KEY_7;
         case 5:  return KEY_8;
         case 4:  return KEY_9;
-        default: return -1;
+        case 94:  return KEY_PAGEUP;
+        case 92:  return KEY_PAGEDOWN;
+        case 15:  return KEY_APPSELECT;
+        case 245: return KEY_SEARCH;
+        case 242: return KEY_F1;
+        case 241: return KEY_F2;
+        default:  return -1;
     }
 }
 
@@ -96,6 +102,8 @@ int main(void) {
         KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_MUTE, KEY_BACKSPACE,
         KEY_PREVIOUSSONG, KEY_PLAYPAUSE, KEY_STOPCD, KEY_NEXTSONG,
         KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9,
+        KEY_PAGEUP, KEY_PAGEDOWN, KEY_APPSELECT,
+        KEY_SEARCH, KEY_F1, KEY_F2,
     };
     for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
         ioctl(ufd, UI_SET_KEYBIT, keys[i]);

@@ -1,5 +1,7 @@
 // Focus navigation for the X9 landscape theme and /system/etc/x9-map.
 #include <linux/fb.h>
+#include "wipe_guard.h"
+static WipeGuard wipe;
 #include <sys/stat.h>
 typedef struct { char page[64]; int id,x,y,w,h,scroll; } Target;
 static Target map[512], *focus;
@@ -32,20 +34,20 @@ static void start_submenus(void){
     CHECK(write(touch,&u,sizeof u));
     CHECK(ioctl(touch,UI_DEV_CREATE));
 }
-static void tap(int x,int y,int dy){
+static void gesture(int x,int y,int dx,int dy){
     int old=out; out=touch;
     emit(EV_KEY,BTN_TOUCH,1);
     emit(EV_ABS,ABS_MT_SLOT,0);
     emit(EV_ABS,ABS_MT_TRACKING_ID,1);
     emit(EV_ABS,ABS_MT_TOUCH_MAJOR,8);
-    int steps=dy?16:1;
+    int steps=dx?24:dy?16:1;
     for(int i=0;i<=steps;i++){
-        emit(EV_ABS,ABS_MT_POSITION_X,x);
+        emit(EV_ABS,ABS_MT_POSITION_X,x+dx*i/steps);
         emit(EV_ABS,ABS_MT_POSITION_Y,y+dy*i/steps);
         emit(EV_SYN,SYN_REPORT,0);
         usleep(18000);
     }
-    usleep(dy?65000:10000);
+    usleep((dx || dy)?65000:10000);
     emit(EV_ABS,ABS_MT_TRACKING_ID,-1);
     emit(EV_KEY,BTN_TOUCH,0);
     emit(EV_SYN,SYN_REPORT,0);
@@ -84,7 +86,19 @@ static int visible(Target *t,int offset){
     }
     return 0;
 }
-static int navigate(int key){
+static void show_stage(int stage){
+    send_event(EV_KEY,744+stage,1);
+    usleep(15000);
+    send_event(EV_KEY,744+stage,0);
+    redraw_focus();
+}
+static void cancel_wipe(void){
+    if(wipe.stage){
+        wipe.stage=0;
+        show_stage(0);
+    }
+}
+static int navigate(int key,int repeat){
     static char page[64],overlay[64];
     static long pos;
     static ino_t inode;
@@ -114,24 +128,48 @@ static int navigate(int key){
     }
     fclose(f);
     const char *name=overlay[0]?overlay:page;
+    if(!focus)cancel_wipe();
+    if(wipe.stage && (key==25 || key==17)){
+        cancel_wipe();
+        return 1;
+    }
     if(key==17 || key==25 || !strcmp(name,"lock") || !strcmp(name,"main2") || !strncmp(name,"x9focus",7)){
         focus=NULL;return 0;
     }
     int offset=frame();
     if(focus && (strcmp(focus->page,name) || (key!=22 && key!=26 && key!=81 && key!=80 && !marked(focus,offset))))focus=NULL;
-    if(focus && focus->scroll && (key==24 || key==16)){
+    if(!focus)cancel_wipe();
+    if(focus && focus->scroll==2){
+        if(strcmp(name,"wipe") && strcmp(name,"advancedwipe"))return 1;
+        if(repeat)return 1;
+        if(wipe.stage || key==19){
+            if(!marked(focus,offset)){cancel_wipe(); return 1;}
+            int stage=wipe_step(&wipe,key,repeat,now());
+            if(stage==SWIPE){
+                // Require the final confirmation bar as well as the slider focus.
+                Target bar={.x=680,.y=659};
+                if(marked(&bar,offset)){
+                    gesture(focus->x+70,focus->y+focus->h/2,focus->w-100,0);
+                    focus=NULL;
+                }
+                show_stage(0);
+            }else show_stage(stage);
+            return 1;
+        }
+    }
+    if(focus && focus->scroll==1 && (key==24 || key==16)){
         // Only scroll within the selected list pane. Never swipe horizontally.
         if(!strcmp(name,"reboot") || !strcmp(name,"advanced"))return 1;
         int lo=focus->y,hi=lo+focus->h;
         for(int i=0;i<count;i++){
             Target *t=&map[i];
-            if(!t->scroll || t->x!=focus->x || strcmp(t->page,name)) continue;
+            if(t->scroll!=1 || t->x!=focus->x || strcmp(t->page,name)) continue;
             if(t->y<lo)lo=t->y;
             if(t->y+t->h>hi)hi=t->y+t->h;
         }
         int span=hi-lo-40;
         if(span>60){
-            tap(focus->x+focus->w/2,key==16?hi-20:lo+20,key==16?-span:span);
+            gesture(focus->x+focus->w/2,key==16?hi-20:lo+20,0,key==16?-span:span);
             redraw_focus();
         }
         return 1;
@@ -140,7 +178,7 @@ static int navigate(int key){
     if(key==19 && focus){
         if(now()-lastTap<(terminal?190:550))return 1;
         lastTap=now();
-        tap(focus->x+focus->w/2,focus->y+focus->h/2,0);
+        gesture(focus->x+focus->w/2,focus->y+focus->h/2,0,0);
         redraw_focus();
         return 1;
     }
@@ -161,6 +199,7 @@ static int navigate(int key){
             if(vert && t->x<focus->x+focus->w && focus->x<t->x+t->w)across/=6;
             cost=along+3*across;
         }
+        if(!focus && t->scroll==2)continue;
         if((!best || cost<score) && (terminal || visible(t,offset))){best=t;score=cost;}
     }
     if(!best)return focus!=NULL;

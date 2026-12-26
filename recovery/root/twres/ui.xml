@@ -70,6 +70,7 @@
 	</resources>
 
 	<variables>
+        <variable name="x9wipe_stage" value="0"/>
         <variable name="tw_x_offset" value="26"/>
         <variable name="tw_y_offset" value="14"/>
 		<variable name="tw_samsung_navbar" value="0" persist="1"/>

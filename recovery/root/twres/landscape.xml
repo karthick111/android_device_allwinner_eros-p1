@@ -1870,7 +1870,23 @@
 <fill color="#41F0FF"><condition var1="x9focus_wipe" var2="2"/><placement x="552" y="910" w="360" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_wipe" var2="2"/><placement x="552" y="1045" w="360" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_wipe" var2="2"/><placement x="552" y="910" w="5" h="141"/></fill>
-<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="2"/><placement x="907" y="910" w="5" h="141"/></fill></page>
+<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="2"/><placement x="907" y="910" w="5" h="141"/></fill><action><touch key="706"/><action function="set">x9focus_wipe=3</action></action>
+<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="3"/><placement x="1008" y="912" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="3"/><placement x="1008" y="1050" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="3"/><placement x="1008" y="912" w="6" h="144"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_wipe" var2="3"/><placement x="1818" y="912" w="6" h="144"/></fill>
+<action><touch key="744"/><action function="set">x9wipe_stage=0</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="0"/></conditions><placement x="1008" y="1068"/><text>OK to arm factory reset</text></text>
+<action><touch key="745"/><action function="set">x9wipe_stage=1</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="1"/></conditions><placement x="1008" y="1068"/><text>Tap Right 3 times   |   Back cancels</text></text>
+<action><touch key="746"/><action function="set">x9wipe_stage=2</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="2"/></conditions><placement x="1008" y="1068"/><text>Tap Right 2 more times   |   Back cancels</text></text>
+<action><touch key="747"/><action function="set">x9wipe_stage=3</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="3"/></conditions><placement x="1008" y="1068"/><text>Tap Right once more   |   Back cancels</text></text>
+<action><touch key="748"/><action function="set">x9wipe_stage=4</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="4"/></conditions><placement x="1008" y="1068"/><text>OK to factory reset now   |   Back cancels</text></text>
+<fill color="#41F0FF"><conditions><condition var1="x9focus_wipe" var2="3"/><condition var1="x9wipe_stage" var2="4"/></conditions><placement x="1022" y="1120" w="784" h="7"/></fill>
+</page>
 
 		<page name="advancedwipe">
 			<template name="page"/>
@@ -1980,7 +1996,23 @@
 <fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="8"/><placement x="96" y="910" w="816" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="8"/><placement x="96" y="1045" w="816" h="6"/></fill>
 <fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="8"/><placement x="96" y="910" w="5" h="141"/></fill>
-<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="8"/><placement x="907" y="910" w="5" h="141"/></fill></page>
+<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="8"/><placement x="907" y="910" w="5" h="141"/></fill><action><touch key="712"/><action function="set">x9focus_advancedwipe=9</action></action>
+<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="9"/><placement x="1008" y="912" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="9"/><placement x="1008" y="1050" w="816" h="6"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="9"/><placement x="1008" y="912" w="6" h="144"/></fill>
+<fill color="#41F0FF"><condition var1="x9focus_advancedwipe" var2="9"/><placement x="1818" y="912" w="6" h="144"/></fill>
+<action><touch key="744"/><action function="set">x9wipe_stage=0</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="0"/></conditions><placement x="1008" y="1068"/><text>OK to arm wipe selected partitions</text></text>
+<action><touch key="745"/><action function="set">x9wipe_stage=1</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="1"/></conditions><placement x="1008" y="1068"/><text>Tap Right 3 times   |   Back cancels</text></text>
+<action><touch key="746"/><action function="set">x9wipe_stage=2</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="2"/></conditions><placement x="1008" y="1068"/><text>Tap Right 2 more times   |   Back cancels</text></text>
+<action><touch key="747"/><action function="set">x9wipe_stage=3</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="3"/></conditions><placement x="1008" y="1068"/><text>Tap Right once more   |   Back cancels</text></text>
+<action><touch key="748"/><action function="set">x9wipe_stage=4</action></action>
+<text style="text_m"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="4"/></conditions><placement x="1008" y="1068"/><text>OK to wipe selected partitions now   |   Back cancels</text></text>
+<fill color="#41F0FF"><conditions><condition var1="x9focus_advancedwipe" var2="9"/><condition var1="x9wipe_stage" var2="4"/></conditions><placement x="1022" y="1120" w="784" h="7"/></fill>
+</page>
 
 		<page name="formatdata">
 			<template name="page"/>

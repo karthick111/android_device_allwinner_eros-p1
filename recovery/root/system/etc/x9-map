@@ -265,3 +265,5 @@ repackselect 10 993 152 230 54 0
 repackselect 11 993 235 230 54 0
 repackselect 12 993 319 230 54 0
 repackselect 13 993 566 230 54 0
+wipe 2 671 539 522 82 2
+advancedwipe 8 671 539 522 82 2

@@ -46,8 +46,8 @@ static int cursor_ready(void) {
     return found;
 }
 #include "x9_submenus.h"
-static void remote_key(int key,int nav){
-    if(nav && navigate(key))return;
+static void remote_key(int key,int nav,int repeat){
+    if(nav && navigate(key,repeat))return;
     int k;
     switch(key){
         case 22:k=KEY_F13;break;
@@ -110,7 +110,8 @@ int main(int argc,char **argv) {
             if(detected)position_pointer(1);
             park_at=now()+650;
         }
-        int ready=poll(&p,1,held>=0?10:(nav && now()<park_until?150:-1));
+        if(wipe.stage && now()>=wipe.expires)cancel_wipe();
+        int ready=poll(&p,1,held>=0?10:wipe.stage?80:(nav && now()<park_until?150:-1));
         CHECK(ready);
         if(ready){
             struct input_event e;
@@ -123,6 +124,7 @@ int main(int argc,char **argv) {
             if(navigation_enabled && key==0 && start>=toggle_after){
                 if(drag) send_event(EV_KEY,BTN_LEFT,0);
                 drag=0;
+                cancel_wipe();
                 nav=!nav;
                 focus=NULL;
                 position_pointer(nav);
@@ -133,7 +135,7 @@ int main(int argc,char **argv) {
             if(nav || (navigation_enabled && key==17)){
                 if(nav && !detected)position_pointer(1);
                 next=start+400;
-                remote_key(key,nav);
+                remote_key(key,nav,0);
                 continue;
             }
             // FE01 Mouse (0) or Menu (76) toggles a latched left button.
@@ -158,7 +160,7 @@ int main(int argc,char **argv) {
             // Never repeat OK, Back, Home or gestures, even on a lost key-up.
             if(held==22 || held==26 || held==81 || held==80){
                 next=now()+130;
-                remote_key(held,1);
+                remote_key(held,1,1);
             }
             continue;
         }

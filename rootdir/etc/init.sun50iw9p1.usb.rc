@@ -56,8 +56,14 @@ on boot
     setprop sys.usb.mtp.device_type 3
     setprop sys.usb.controller "5100000.udc-controller"
     write /sys/module/libcomposite/parameters/disable_l1_for_hs "y"
-    # Default USB0 (OTG) to Host mode so external pen drives / peripherals are powered & detected
+    # Default USB0 (OTG) to Device mode when persist.vendor.usb0device=1 for wired ADB
+    copy /sys/devices/platform/soc/usbc0/usb_device /dev/null
+
+on property:persist.vendor.usb0device=0
     copy /sys/devices/platform/soc/usbc0/usb_host /dev/null
+
+on property:persist.vendor.usb0device=1
+    copy /sys/devices/platform/soc/usbc0/usb_device /dev/null
 
 on property:init.svc.adbd=stopped
     setprop sys.usb.ffs.ready 0

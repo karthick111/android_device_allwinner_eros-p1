@@ -60,8 +60,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.bt.bdaddr_path=/sys/class/addr_mgt/addr_bt \
     ro.frp.pst=/dev/block/by-name/frp \
     persist.sys.timezone=Asia/Kolkata \
-    persist.vendor.usb0device=0 \
+    persist.vendor.usb0device=1 \
     wifi.interface=wlan0
+
+PRODUCT_PACKAGES += x9_ir_tv
 
 # TV & Shipping API Level
 PRODUCT_SHIPPING_API_LEVEL := 29

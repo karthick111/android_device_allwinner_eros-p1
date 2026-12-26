@@ -4480,7 +4480,10 @@
 			<button style="main_button_half_width">
 				<placement x="%col2_x_right%" y="%row15a_y%"/>
 				<text>{@restore_defaults_btn=Restore Defaults}</text>
-				<action function="restoredefaultsettings"/>
+				<actions>
+					<action function="restoredefaultsettings"/>
+					<action function="page">settings</action>
+				</actions>
 			</button>
 
 			<action>

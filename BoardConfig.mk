@@ -94,3 +94,7 @@ USE_XML_AUDIO_POLICY_CONF := 1
 
 # Inherit proprietary blobs definitions
 -include vendor/allwinner/eros-p1/BoardConfigVendor.mk
+
+# Allow prebuilt vendor blobs in PRODUCT_COPY_FILES
+BUILD_BROKEN_DUP_RULES := true
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true

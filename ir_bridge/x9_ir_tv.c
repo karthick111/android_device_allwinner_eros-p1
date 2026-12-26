@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <fcntl.h>
 #include <linux/uinput.h>
 #include <poll.h>
@@ -13,7 +14,7 @@ static int mouse_fd = -1;
 
 // uinput has no feedback about Android's accelerated pointer position.
 // Allow a full vertical traverse on the X9 before switching to wheel input.
-enum { SCROLL_DELAY_MS = 1200, SCROLL_INTERVAL_MS = 150 };
+enum { MOVE_INTERVAL_MS = 16, SCROLL_DELAY_MS = 900, SCROLL_INTERVAL_MS = 105 };
 
 static long long now_ms(void) {
     struct timespec ts;
@@ -21,32 +22,35 @@ static long long now_ms(void) {
     return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
 }
 
-static void emit_event(int fd, int type, int code, int value) {
-    struct input_event ev;
-    memset(&ev, 0, sizeof(ev));
-    ev.type = type;
-    ev.code = code;
-    ev.value = value;
-    if (write(fd, &ev, sizeof(ev)) != sizeof(ev)) {
-        _exit(2);
-    }
+static void send_report(int fd, int type, int code, int value) {
+    struct input_event report[] = {
+        { .type = type, .code = code, .value = value },
+        { .type = EV_SYN, .code = SYN_REPORT },
+    };
+    ssize_t n;
+    do {
+        n = write(fd, report, sizeof(report));
+    } while (n < 0 && errno == EINTR);
+    if (n != sizeof(report)) _exit(2);
 }
 
 static void send_key(int code, int value) {
     int fd = code == BTN_LEFT ? mouse_fd : ufd;
-    emit_event(fd, EV_KEY, code, value);
-    emit_event(fd, EV_SYN, SYN_REPORT, 0);
+    send_report(fd, EV_KEY, code, value);
 }
 
-static void send_rel(int dx, int dy) {
-    if (dx) emit_event(mouse_fd, EV_REL, REL_X, dx);
-    if (dy) emit_event(mouse_fd, EV_REL, REL_Y, dy);
-    emit_event(mouse_fd, EV_SYN, SYN_REPORT, 0);
-}
-
-static void scroll_vertical(int code) {
-    emit_event(mouse_fd, EV_REL, REL_WHEEL, code == 22 ? 1 : -1);
-    emit_event(mouse_fd, EV_SYN, SYN_REPORT, 0);
+static int move_pointer(int code, int elapsed) {
+    int vertical = code == 22 || code == 26;
+    int sign = code == 22 || code == 81 ? -1 : 1;
+    if (vertical && elapsed >= SCROLL_DELAY_MS) {
+        send_report(mouse_fd, EV_REL, REL_WHEEL, -sign);
+        return SCROLL_INTERVAL_MS;
+    }
+    // A short FE01 tap lasts about 200 ms. Keep it precise, then ramp up.
+    int step = elapsed == 0 ? 12 : elapsed < 220 ? 2 :
+               elapsed < 440 ? 2 + (elapsed - 220) / 10 : 24;
+    send_report(mouse_fd, EV_REL, vertical ? REL_Y : REL_X, sign * step);
+    return MOVE_INTERVAL_MS;
 }
 
 // Keep the keyboard registered across mode changes. Removing the last
@@ -172,23 +176,25 @@ int main(void) {
     int held_scancode = -1;
     int active_key = -1;
     long long release_at = 0;
-    long long scroll_start = 0, next_scroll = 0;
+    long long motion_start = 0, next_motion = 0;
     struct pollfd pfd = { .fd = ir_fd, .events = POLLIN };
 
     for (;;) {
         int timeout = -1;
         if (held_scancode >= 0) {
-            timeout = (int)(release_at - now_ms());
+            long long now = now_ms();
+            timeout = (int)(release_at - now);
             if (timeout <= 0) {
                 if (active_key >= 0) send_key(active_key, 0);
                 held_scancode = active_key = -1;
                 continue;
             }
-            if (mouse_fd >= 0 && is_direction(held_scancode) && timeout > 25)
-                timeout = 25;
+            if (mouse_fd >= 0 && is_direction(held_scancode) && next_motion < release_at)
+                timeout = next_motion > now ? (int)(next_motion - now) : 0;
         }
 
         int ret = poll(&pfd, 1, timeout);
+        if (ret < 0 && errno == EINTR) continue;
         if (ret < 0) break;
 
         if (ret > 0) {
@@ -234,12 +240,11 @@ int main(void) {
             }
 
             if (mouse_fd >= 0) {
-                if (code == 22 || code == 26)
-                    scroll_start = next_scroll = now_ms() + SCROLL_DELAY_MS;
-                if (code == 22) { send_rel(0, -16); continue; }
-                if (code == 26) { send_rel(0, 16);  continue; }
-                if (code == 81) { send_rel(-16, 0); continue; }
-                if (code == 80) { send_rel(16, 0);  continue; }
+                if (is_direction(code)) {
+                    motion_start = now_ms();
+                    next_motion = motion_start + move_pointer(code, 0);
+                    continue;
+                }
                 if (code == 19) {
                     active_key = BTN_LEFT;
                     send_key(BTN_LEFT, 1);
@@ -252,19 +257,10 @@ int main(void) {
                 active_key = k;
                 send_key(k, 1);
             }
-        } else {
-            if (mouse_fd >= 0 && is_direction(held_scancode) && now_ms() < release_at) {
-                long long now = now_ms();
-                if ((held_scancode == 22 || held_scancode == 26) && now >= scroll_start) {
-                    if (now >= next_scroll) {
-                        scroll_vertical(held_scancode);
-                        next_scroll = now + SCROLL_INTERVAL_MS;
-                    }
-                } else if (held_scancode == 22) send_rel(0, -24);
-                else if (held_scancode == 26) send_rel(0, 24);
-                else if (held_scancode == 81) send_rel(-24, 0);
-                else if (held_scancode == 80) send_rel(24, 0);
-            }
+        } else if (mouse_fd >= 0 && is_direction(held_scancode)) {
+            long long now = now_ms();
+            if (now >= next_motion && now < release_at)
+                next_motion = now + move_pointer(held_scancode, (int)(now - motion_start));
         }
     }
     return 0;

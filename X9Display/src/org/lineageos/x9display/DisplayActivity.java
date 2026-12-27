@@ -123,8 +123,8 @@ public final class DisplayActivity extends Activity {
         Map<String,String> hdr = new LinkedHashMap<>();
         hdr.put("auto","Auto"); hdr.put("sdr","SDR"); hdr.put("hdr","HDR");
         Map<String,String> colors = new LinkedHashMap<>();
-        colors.put("rgb-8","RGB · 8 bit"); colors.put("yuv444-8","YUV444 · 8 bit");
-        String current = pixel.equals("RGB888") ? "rgb-8" : pixel.equals("YUV444") ? "yuv444-8" : "";
+        colors.put("auto","Auto"); colors.put("rgb8","RGB · 8 bit"); colors.put("yuv444-8","YUV444 · 8 bit");
+        String current = pixel.equals("AUTO") ? "auto" : pixel.equals("RGB888") ? "rgb8" : pixel.equals("YUV444") ? "yuv444-8" : "";
         String output = format.equals("0") ? "RGB" : format.equals("1") ? "YUV444" : pixel;
         summary.setText("Output    " + modes.getOrDefault(mode,mode) + "    /    " + output);
         row("TV HDR mode", "-c", space.toLowerCase(java.util.Locale.ROOT), hdr);

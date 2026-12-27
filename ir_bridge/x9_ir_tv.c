@@ -122,6 +122,45 @@ static int map_fe01_key(int scancode) {
     }
 }
 
+/* Stock multi_ir selects customer_ir_<address>.kl from the NEC address.
+ * The X9 remote commonly reports FE01, while the stock shortcut profile is
+ * FC03. Keep the existing FE01 mapping and translate the stock FC03
+ * Netflix/YouTube keys to the F1/F2 events used by the TV launcher/Key Mapper.
+ */
+static int map_stock_key(int address, int scancode) {
+    if (address == 0xfc03) {
+        switch (scancode) {
+            case 2:  return KEY_F1; /* NETFLIX */
+            case 30: return KEY_F2; /* YOUTUBE */
+            case 25: return KEY_HOMEPAGE;
+            case 5:  return KEY_BACK;
+            case 9:  return KEY_UP;
+            case 1:  return KEY_DOWN;
+            case 10: return KEY_LEFT;
+            case 8:  return KEY_RIGHT;
+            case 11: return KEY_ENTER;
+            case 13: return KEY_F3; /* MOUSE */
+            case 17: return KEY_VOLUMEUP;
+            case 21: return KEY_VOLUMEDOWN;
+            case 31: return KEY_MUTE;
+            case 29: return KEY_POWER;
+            default: return -1;
+        }
+    }
+    return map_fe01_key(scancode);
+}
+
+static int supported_address(int address) {
+    switch (address) {
+        case 0xfc01: case 0xdf00: case 0x7f80: case 0x9f00:
+        case 0x4cb3: case 0xff00: case 0xdde2: case 0xbc00:
+        case 0x4040: case 0xfc03: case 0xfe01:
+            return 1;
+        default:
+            return 0;
+    }
+}
+
 static int is_direction(int code) {
     return code == 22 || code == 26 || code == 81 || code == 80;
 }
@@ -201,9 +240,10 @@ int main(void) {
             struct input_event ev;
             if (read(ir_fd, &ev, sizeof(ev)) != sizeof(ev)) break;
             if (ev.type != EV_MSC || ev.code != MSC_SCAN ||
-                (ev.value & 0x00ffff00) != 0xfe0100) {
+                !supported_address((ev.value >> 8) & 0xffff)) {
                 continue;
             }
+            int address = (ev.value >> 8) & 0xffff;
             int code = ev.value & 0xff;
             int state = ((unsigned int)ev.value) >> 24;
 
@@ -234,7 +274,7 @@ int main(void) {
 
             held_scancode = code;
             release_at = now_ms() + guard_ms;
-            if (code == 0) {
+            if (code == 0 || (address == 0xfc03 && code == 13)) {
                 toggle_mouse();
                 continue;
             }
@@ -252,7 +292,7 @@ int main(void) {
                 }
             }
 
-            int k = map_fe01_key(code);
+            int k = map_stock_key(address, code);
             if (k >= 0) {
                 active_key = k;
                 send_key(k, 1);

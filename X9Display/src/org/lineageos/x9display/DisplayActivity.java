@@ -177,6 +177,16 @@ public final class DisplayActivity extends Activity {
                 String result = run("-o","0",flag,value);
                 ok = !result.toLowerCase(java.util.Locale.ROOT).contains("fail")
                     && (result.contains("success") || result.contains("Switch to mode"));
+                if (ok && "-c".equals(flag) && "hdr".equals(value)) {
+                    String after = field(run("-o","0","-d"), "dataspace: *(\\w+)");
+                    if (!"HDR".equalsIgnoreCase(after)) {
+                        ui.post(() -> {
+                            revert = null;
+                            finishChange("HDR is not supported by this display.");
+                        });
+                        return;
+                    }
+                }
             } catch (Exception e) { ok = false; }
             final boolean success = ok;
             ui.post(() -> done.accept(success));

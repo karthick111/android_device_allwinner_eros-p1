@@ -20,3 +20,7 @@
 # HDMI-CEC & SoC Info
 /dev/cec                u:object_r:cec_device:s0
 /dev/sunxi_soc_info     u:object_r:sunxi_soc_info_device:s0
+
+# DRM 1.2 lazy services
+/vendor/bin/hw/android\.hardware\.drm@1\.2-service-lazy\.clearkey    u:object_r:hal_drm_default_exec:s0
+/vendor/bin/hw/android\.hardware\.drm@1\.2-service-lazy\.widevine    u:object_r:hal_drm_default_exec:s0

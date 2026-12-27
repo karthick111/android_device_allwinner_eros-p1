@@ -98,6 +98,10 @@ static int map_fe01_key(int scancode) {
         case 16:  return KEY_VOLUMEDOWN;
         case 65:  return KEY_MUTE;
         case 66:  return KEY_BACKSPACE;
+        /* Stock customer_ir_fe01.kl uses 75/79 for previous/next.
+         * Keep the earlier 85/84 aliases for existing X9 remotes. */
+        case 75:  return KEY_PREVIOUSSONG;
+        case 79:  return KEY_NEXTSONG;
         case 85:  return KEY_PREVIOUSSONG;
         case 90:  return KEY_PLAYPAUSE;
         case 82:  return KEY_STOPCD;

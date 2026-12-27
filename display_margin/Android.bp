@@ -3,9 +3,7 @@ cc_binary {
     vendor: true,
     srcs: ["x9_display_margin.cpp"],
     shared_libs: [
-        "libhidlbase",
-        "libutils",
-        "vendor.display.config@1.0",
+        "libcutils",
     ],
     cflags: ["-Wall", "-Werror"],
 }

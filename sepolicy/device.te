@@ -1,0 +1,2 @@
+type cec_device, dev_type;
+type sunxi_soc_info_device, dev_type;

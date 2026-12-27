@@ -31,7 +31,7 @@ TARGET_NO_BOOTLOADER := true
 TARGET_NO_RADIOIMAGE := true
 
 # Bootloader / Kernel Config
-BOARD_KERNEL_CMDLINE := androidboot.hardware=sun50iw9p1 selinux=1 androidboot.selinux=permissive androidboot.dtbo_idx=0,1,2 firmware_class.path=/vendor/etc/firmware buildvariant=userdebug
+BOARD_KERNEL_CMDLINE := androidboot.hardware=sun50iw9p1 selinux=1 androidboot.dtbo_idx=0,1,2 firmware_class.path=/vendor/etc/firmware buildvariant=userdebug
 BOARD_KERNEL_BASE := 0x40000000
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_BOOT_HEADER_VERSION := 2

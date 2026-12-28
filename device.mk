@@ -104,6 +104,9 @@ PRODUCT_PACKAGES += \
     android.hardware.power@1.0-impl \
     android.hardware.power@1.0-service
 
+# Built-in SeekWave driver and proprietary SKW backend
+PRODUCT_PACKAGES += libwifi-hal-x9
+
 # Rootdir
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/fstab.sun50iw9p1:$(TARGET_COPY_OUT_RAMDISK)/fstab.sun50iw9p1 \

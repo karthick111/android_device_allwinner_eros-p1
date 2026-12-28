@@ -27,7 +27,6 @@ vendor/bin/hw/android.hardware.bluetooth@1.0-service
 vendor/etc/bluetooth/bt_vendor.conf
 vendor/etc/bluetooth/skwbt.conf
 vendor/etc/init/android.hardware.bluetooth@1.0-service.rc
-vendor/etc/init/init.bluetooth.common.rc
 vendor/lib/hw/android.hardware.bluetooth@1.0-impl.so
 vendor/lib/libbt-vendor.so
 vendor/lib/libbt-vendor-seekwave.so
@@ -67,16 +66,6 @@ vendor/etc/firmware/EA6621QT_SEEKWAVE_R00005.bin
 vendor/etc/firmware/EA6621QT_SEEKWAVE_R00005.ini
 vendor/etc/firmware/SWT6621_DRAM_SDIO.bin
 vendor/etc/firmware/SWT6621_IRAM_SDIO.bin
-
-# Kernel Modules
-vendor/modules/mali_kbase.ko
-vendor/modules/skw.ko
-vendor/modules/skw_sdio.ko
-vendor/modules/uvcvideo.ko
-vendor/modules/videobuf2-core.ko
-vendor/modules/videobuf2-memops.ko
-vendor/modules/videobuf2-v4l2.ko
-vendor/modules/videobuf2-vmalloc.ko
 
 # Media
 vendor/bin/hw/android.hardware.media.omx@1.0-service
@@ -154,7 +143,6 @@ vendor/etc/wifi_board_config.ini
 vendor/lib/libkeystore-engine-wifi-hidl.so
 vendor/lib/libkeystore-wifi-hidl.so
 vendor/lib/liblowi_wifihal.so
-vendor/lib/libwifi-hal.so
 vendor/lib/libwifi-hal-skw.so
 vendor/lib/libwpa_client.so
 

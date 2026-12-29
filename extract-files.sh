@@ -24,6 +24,26 @@ if [ ! -f "${HELPER}" ]; then
 fi
 source "${HELPER}"
 
+function blob_fixup() {
+    case "${1}" in
+        vendor/bin/hw/android.hardware.wifi@1.0-service-lazy)
+            local patched=61c6df565b4f2833bd690c3cfe5ca5e4d6a84543668a07d5f0159904f6daddd3
+            case "$(sha256sum "${2}" | cut -d ' ' -f1)" in
+                "$patched") return 0 ;;
+                78e40495a69f53057cc5638f678e6a58de85fd697af336fea7bc85c98cdc53af)
+                    # Keep the DT_NEEDED entry the same length.
+                    LC_ALL=C sed -bi 's/libwifi-hal\.so/libwifi-x9s.so/g' "${2}"
+                    echo "$patched  ${2}" | sha256sum -c - >/dev/null
+                    ;;
+                *)
+                    echo "Unexpected X9 Wi-Fi service. Check its DT_NEEDED entries." >&2
+                    return 1
+                    ;;
+            esac
+            ;;
+    esac
+}
+
 # Default to sanitizing the vendor folder before extraction
 CLEAN_VENDOR=true
 

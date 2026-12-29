@@ -1,6 +1,7 @@
 cc_library_shared {
     name: "libwifi-hal-x9",
-    stem: "libwifi-hal",
+    // Keep the vendor service independent of the generic libwifi-hal.
+    stem: "libwifi-x9s",
     vendor: true,
     compile_multilib: "32",
     srcs: ["wifi.cpp"],

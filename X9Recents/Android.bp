@@ -1,0 +1,6 @@
+android_app {
+    name: "X9Recents",
+    srcs: ["src/**/*.java"],
+    certificate: "platform",
+    platform_apis: true,
+}

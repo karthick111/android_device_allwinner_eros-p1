@@ -1,0 +1,14 @@
+# Only the platform-signed system UID receiver enters this domain.
+type x9_miracast, domain, coredomain;
+app_domain(x9_miracast)
+net_domain(x9_miracast)
+
+allow x9_miracast system_app_data_file:dir create_dir_perms;
+allow x9_miracast system_app_data_file:file create_file_perms;
+allow x9_miracast system_app_data_file:lnk_file create_file_perms;
+allow x9_miracast system_api_service:service_manager find;
+allow x9_miracast wifip2p_service:service_manager find;
+
+# The stock player opens the Cedar engine directly. Preserve existing clients
+# when assigning the engine its own label.
+allow { x9_miracast mediacodec mediaserver surfaceflinger system_server hal_camera } x9_cedar_device:chr_file rw_file_perms;

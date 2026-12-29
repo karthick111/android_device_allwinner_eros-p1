@@ -170,3 +170,27 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 
 # Inherit vendor proprietary blobs
 $(call inherit-product, vendor/allwinner/eros-p1/eros_p1-vendor.mk)
+
+# Keep the stock decoder libraries out of the system-wide linker search path.
+PRODUCT_PACKAGES += MiracastReceiver
+x9_cast_blobs := vendor/allwinner/eros-p1/proprietary
+x9_cast_libs := \
+    lib/libadecoder.so \
+    lib/libaw_aacdec.so \
+    lib/libawh264.so \
+    lib/libcdc_base.so \
+    app/MiracastReceiver/lib/arm/libcdv_output.so \
+    app/MiracastReceiver/lib/arm/libcdv_playback.so \
+    lib/libcdx_base.so \
+    lib/libcdx_common.so \
+    app/MiracastReceiver/lib/arm/libjni_WFDManager.so \
+    lib/libMemAdapter.so \
+    lib/libteec.so \
+    lib/libvdecoder.so \
+    lib/libVE.so \
+    lib/libvideoengine.so \
+    app/MiracastReceiver/lib/arm/libwfdmanager.so \
+    app/MiracastReceiver/lib/arm/libwfdplayer.so \
+    app/MiracastReceiver/lib/arm/libwfdrtsp.so
+PRODUCT_COPY_FILES += $(foreach lib,$(x9_cast_libs),$(x9_cast_blobs)/$(lib):system/app/MiracastReceiver/lib/arm/$(notdir $(lib)))
+PRODUCT_COPY_FILES += $(x9_cast_blobs)/etc/cedarx.conf:system/etc/cedarx.conf

@@ -1,0 +1,20 @@
+# Miracast receiver and private CedarX dependencies
+app/MiracastReceiver/MiracastReceiver.apk
+app/MiracastReceiver/lib/arm/libcdv_output.so
+app/MiracastReceiver/lib/arm/libcdv_playback.so
+app/MiracastReceiver/lib/arm/libjni_WFDManager.so
+app/MiracastReceiver/lib/arm/libwfdmanager.so
+app/MiracastReceiver/lib/arm/libwfdplayer.so
+app/MiracastReceiver/lib/arm/libwfdrtsp.so
+etc/cedarx.conf
+lib/libMemAdapter.so
+lib/libVE.so
+lib/libadecoder.so
+lib/libaw_aacdec.so
+lib/libawh264.so
+lib/libcdc_base.so
+lib/libcdx_base.so
+lib/libcdx_common.so
+lib/libteec.so
+lib/libvdecoder.so
+lib/libvideoengine.so

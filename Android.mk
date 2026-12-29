@@ -19,5 +19,14 @@ LOCAL_PATH := $(call my-dir)
 ifneq ($(filter eros_p1 eros-p1 x9,$(TARGET_DEVICE)),)
 
 include $(CLEAR_VARS)
+LOCAL_MODULE := MiracastReceiver
+LOCAL_MODULE_CLASS := APPS
+LOCAL_MODULE_SUFFIX := $(COMMON_ANDROID_PACKAGE_SUFFIX)
+LOCAL_PREBUILT_MODULE_FILE := vendor/allwinner/eros-p1/proprietary/app/MiracastReceiver/MiracastReceiver.apk
+# The receiver shares android.uid.system.
+LOCAL_CERTIFICATE := platform
+LOCAL_MULTILIB := 32
+LOCAL_DEX_PREOPT := false
+include $(BUILD_PREBUILT)
 
 endif

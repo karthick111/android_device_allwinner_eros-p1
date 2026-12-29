@@ -26,6 +26,9 @@ source "${HELPER}"
 
 function blob_fixup() {
     case "${1}" in
+        vendor/etc/init/init.wlan.common.rc)
+            sed -i '/wlan_vendor=seekwave$/,/^$/s/wifi.direct.interface p2p-dev-wlan0/wifi.direct.interface p2p0/' "${2}"
+            ;;
         vendor/etc/init/android.supplicant@2.5-optee.rc)
             # Some boards have no secure-world endpoint. Avoid a restart loop.
             if ! grep -q '^[[:space:]]*oneshot' "${2}"; then
@@ -83,5 +86,10 @@ fi
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false "${CLEAN_VENDOR}"
 
 extract "${MY_DIR}/proprietary-files.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+
+# Installed by the device tree so CedarX stays private to the receiver.
+if [[ -z "${SECTION}" || "${SECTION}" == miracast ]]; then
+    extract "${MY_DIR}/proprietary-miracast.txt" "${SRC}" "${KANG}"
+fi
 
 "${MY_DIR}/setup-makefiles.sh"

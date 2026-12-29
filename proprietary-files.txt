@@ -26,6 +26,9 @@ vendor/lib/libtinyalsa_audio.so
 vendor/bin/hw/android.hardware.bluetooth@1.0-service
 vendor/etc/bluetooth/bt_vendor.conf
 vendor/etc/bluetooth/skwbt.conf
+vendor/etc/bluetooth/sv6160.nvbin
+vendor/etc/bluetooth/sv6160lite.nvbin
+vendor/etc/bluetooth/sv6316.nvbin
 vendor/etc/init/android.hardware.bluetooth@1.0-service.rc
 vendor/lib/hw/android.hardware.bluetooth@1.0-impl.so
 vendor/lib/libbt-vendor.so

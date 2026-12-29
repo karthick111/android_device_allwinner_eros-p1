@@ -21,7 +21,6 @@
         <module name="primary" halVersion="2.0">
             <attachedDevices>
                 <item>Speaker</item>
-                <item>Built-In Mic</item>
             </attachedDevices>
             <defaultOutputDevice>Speaker</defaultOutputDevice>
             <mixPorts>
@@ -78,8 +77,6 @@
                 </devicePort>
                 <devicePort tagName="HDMI Out" type="AUDIO_DEVICE_OUT_AUX_DIGITAL" role="sink">
                 </devicePort>
-                <devicePort tagName="Built-In Mic" type="AUDIO_DEVICE_IN_BUILTIN_MIC" role="source">
-                </devicePort>
                 <devicePort tagName="Wired Headset Mic" type="AUDIO_DEVICE_IN_WIRED_HEADSET" role="source">
                 </devicePort>
                 <devicePort tagName="BT SCO Headset Mic" type="AUDIO_DEVICE_IN_BLUETOOTH_SCO_HEADSET" role="source">
@@ -117,9 +114,9 @@
                        sources="defaule_iec61937_passthrough output"/> -->
 
                 <route type="mix" sink="primary input"
-                       sources="Built-In Mic,Wired Headset Mic,BT SCO Headset Mic"/>
+                       sources="Wired Headset Mic,BT SCO Headset Mic"/>
                 <route type="mix" sink="fast input"
-                       sources="Built-In Mic,Wired Headset Mic"/>
+                       sources="Wired Headset Mic"/>
             </routes>
         </module>
 
@@ -131,6 +128,28 @@
 
         <!-- Remote Submix Audio HAL -->
         <xi:include href="r_submix_audio_policy_configuration.xml"/>
+        <!-- Android 10 lacks the vendor BLEHID input type. Use the B14
+             as the default microphone while retaining external inputs. -->
+        <module name="blehid" halVersion="2.0">
+            <attachedDevices>
+                <item>hbg_audio</item>
+            </attachedDevices>
+            <mixPorts>
+                <mixPort name="blehid input" role="sink">
+                    <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                             channelMasks="AUDIO_CHANNEL_IN_MONO" samplingRates="16000"/>
+                </mixPort>
+            </mixPorts>
+            <devicePorts>
+                <devicePort tagName="hbg_audio" type="AUDIO_DEVICE_IN_BUILTIN_MIC" role="source">
+                    <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                             channelMasks="AUDIO_CHANNEL_IN_MONO" samplingRates="16000"/>
+                </devicePort>
+            </devicePorts>
+            <routes>
+                <route type="mix" sink="blehid input" sources="hbg_audio"/>
+            </routes>
+        </module>
     </modules>
 
     <!-- Volume section -->

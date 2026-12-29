@@ -3,3 +3,6 @@ type sunxi_soc_info_device, dev_type;
 type sysfs_x9_enhance, fs_type, sysfs_type;
 type sysfs_x9_hdmi_state, fs_type, sysfs_type;
 type sysfs_x9_sound_id, fs_type, sysfs_type;
+
+type x9_hidraw_device, dev_type;
+type x9_hbg_data_file, file_type, data_file_type;

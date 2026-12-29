@@ -32,3 +32,7 @@
 # DRM 1.2 lazy services
 /vendor/bin/hw/android\.hardware\.drm@1\.2-service-lazy\.clearkey    u:object_r:hal_drm_default_exec:s0
 /vendor/bin/hw/android\.hardware\.drm@1\.2-service-lazy\.widevine    u:object_r:hal_drm_default_exec:s0
+
+# Bluetooth remote audio
+/dev/hidraw[0-9]+                                      u:object_r:x9_hidraw_device:s0
+/data/vendor/HBG(/.*)?                                 u:object_r:x9_hbg_data_file:s0

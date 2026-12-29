@@ -35,7 +35,7 @@
 /dev/teepriv0               0776    media       mediadrm
 /dev/sst_storage            0640    root        system
 /dev/input/*                0660    system      input
-/dev/hidraw*				0777    root        root
+/dev/hidraw*                0660    root        audio
 
 # SeekWave Bluetooth nodes
 /dev/BTCMD                  0660    bluetooth   bluetooth

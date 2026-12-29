@@ -1,3 +1,13 @@
 # The Allwinner primary HAL enumerates ALSA cards through their sysfs IDs.
 allow hal_audio_default sysfs_x9_sound_id:file r_file_perms;
 set_prop(hal_audio_default, vendor_x9_audio_prop)
+
+# The BLE HID driver watches /dev for remote connections and checks
+# the HID vendor and product IDs against /vendor/etc/remote.txt.
+allow hal_audio_default device:dir read;
+allow hal_audio_default x9_hidraw_device:chr_file { getattr open read write ioctl };
+
+# Follow the configuration symlink and maintain the driver's ble marker.
+allow hal_audio_default x9_hbg_data_file:dir { search write add_name remove_name };
+allow hal_audio_default x9_hbg_data_file:lnk_file read;
+allow hal_audio_default x9_hbg_data_file:file { create getattr open read write setattr unlink };

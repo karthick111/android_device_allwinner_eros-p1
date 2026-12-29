@@ -82,7 +82,8 @@ on post-fs-data
     mkdir /mnt/Samba 0777 system system
     mkdir /mnt/Nfs 0777 system system
     mkdir /data/vendor/HBG 0770 audioserver audioserver
-    symlink /vendor/etc/remote.txt /data/vendor/HBG/remote.txt 
+    symlink /vendor/etc/remote.txt /data/vendor/HBG/remote.txt
+    restorecon_recursive /data/vendor/HBG
 
 on charger
     chown system system /dev/alarm

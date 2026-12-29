@@ -26,6 +26,12 @@ source "${HELPER}"
 
 function blob_fixup() {
     case "${1}" in
+        vendor/etc/init/android.supplicant@2.5-optee.rc)
+            # Some boards have no secure-world endpoint. Avoid a restart loop.
+            if ! grep -q '^[[:space:]]*oneshot' "${2}"; then
+                sed -i '/^service optee /a\    oneshot' "${2}"
+            fi
+            ;;
         vendor/bin/hw/android.hardware.wifi@1.0-service-lazy)
             local patched=61c6df565b4f2833bd690c3cfe5ca5e4d6a84543668a07d5f0159904f6daddd3
             case "$(sha256sum "${2}" | cut -d ' ' -f1)" in

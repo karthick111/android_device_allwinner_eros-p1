@@ -56,6 +56,14 @@
         android:key="sound_effects"
         android:title="@string/device_sound"/>
     <Preference
+        android:key="x9_audio_boost"
+        android:icon="@drawable/ic_volume_up"
+        android:title="Audio Boost">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.x9audio"
+            android:targetClass="org.lineageos.x9audio.BoostActivity" />
+    </Preference>
+    <Preference
         android:fragment="com.android.tv.settings.device.StorageSummaryFragment"
         android:icon="@drawable/ic_storage"
         android:key="storage"

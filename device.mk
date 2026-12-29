@@ -136,6 +136,7 @@ PRODUCT_PACKAGES += \
 
 # X9-specific packages
 PRODUCT_PACKAGES += \
+    X9Audio \
     X9Recents \
     X9Display \
     x9_display_margin \

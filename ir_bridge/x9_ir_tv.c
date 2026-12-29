@@ -261,9 +261,10 @@ int main(void) {
                 continue;
             }
             // sunxi-ir sends one down and one up for a sustained press.
-            // Keep the D-pad down for Android's native repeat. Bound lost
+            // Keep Home and the D-pad down for Android's native repeat. Bound lost
             // releases, retaining the shorter guard for one-shot keys.
-            int guard_ms = is_direction(code) || (mouse_fd >= 0 && code == 19)
+            int guard_ms = is_direction(code) || map_stock_key(address, code) == KEY_HOMEPAGE ||
+                           (mouse_fd >= 0 && code == 19)
                                ? 10000 : 300;
             if (code == held_scancode && (state == 1 || state == 2)) {
                 release_at = now_ms() + guard_ms;

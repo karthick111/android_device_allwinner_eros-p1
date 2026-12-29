@@ -29,4 +29,18 @@ LOCAL_MULTILIB := 32
 LOCAL_DEX_PREOPT := false
 include $(BUILD_PREBUILT)
 
+include $(CLEAR_VARS)
+LOCAL_MODULE := libawvp9HwAL
+LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+LOCAL_MODULE_SUFFIX := .so
+LOCAL_VENDOR_MODULE := true
+LOCAL_MULTILIB := 32
+LOCAL_STRIP_MODULE := false
+LOCAL_CHECK_ELF_FILES := false
+LOCAL_PREBUILT_MODULE_FILE := $(PRODUCT_OUT)/obj/X9_VP9/libawvp9HwAL.so
+$(LOCAL_PREBUILT_MODULE_FILE): vendor/allwinner/eros-p1/proprietary/vendor/lib/libawvp9HwAL.so $(LOCAL_PATH)/patch-vp9.py
+	@mkdir -p $(dir $@)
+	python3 $(word 2,$^) $< $@
+include $(BUILD_PREBUILT)
+
 endif

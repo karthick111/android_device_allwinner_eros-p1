@@ -87,6 +87,11 @@ setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false "${CLEAN_VENDOR}"
 
 extract "${MY_DIR}/proprietary-files.txt" "${SRC}" "${KANG}" --section "${SECTION}"
 
+# Keep the stock VP9 input out of generated PRODUCT_COPY_FILES.
+if [[ -z "${SECTION}" || "${SECTION}" == media ]]; then
+    extract "${MY_DIR}/proprietary-vp9.txt" "${SRC}" "${KANG}"
+fi
+
 # Installed by the device tree so CedarX stays private to the receiver.
 if [[ -z "${SECTION}" || "${SECTION}" == miracast ]]; then
     extract "${MY_DIR}/proprietary-miracast.txt" "${SRC}" "${KANG}"

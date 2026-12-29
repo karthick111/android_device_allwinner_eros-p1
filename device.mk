@@ -72,6 +72,8 @@ PRODUCT_PACKAGES += \
     android.hardware.light@2.0-service-lazy
 
 # Media
+PRODUCT_PACKAGES += libawvp9HwAL
+
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
     $(DEVICE_PATH)/configs/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \

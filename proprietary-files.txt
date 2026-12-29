@@ -92,7 +92,6 @@ vendor/lib/libawmpeg4vp6.so
 vendor/lib/libawvp6soft.so
 vendor/lib/libawvp8.so
 vendor/lib/libawvp9Hw.so
-vendor/lib/libawvp9HwAL.so
 vendor/lib/libawvp9soft.so
 vendor/lib/libawwmv12soft.so
 vendor/lib/libawwmv3.so

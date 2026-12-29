@@ -1,0 +1,2 @@
+# Media - extracted only, installed by Android.mk
+vendor/lib/libawvp9HwAL.so

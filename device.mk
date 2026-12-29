@@ -24,6 +24,7 @@ DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay
 
 # Audio
 PRODUCT_PACKAGES += \
+    audio.primary.sun50iw9p1 \
     libalsautils \
     libaudiopreprocessing \
     libbundlewrapper \

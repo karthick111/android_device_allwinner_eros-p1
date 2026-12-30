@@ -39,3 +39,9 @@
 
 # Generic vendor HDMI display configuration helper
 /vendor/bin/dispconfig  u:object_r:vendor_dispconfig_exec:s0
+
+# Zram swap
+/dev/block/zram[0-9]*                                  u:object_r:swap_block_device:s0
+
+# Widevine L3 provisioning data
+/data/vendor/mediadrm(/.*)?                            u:object_r:x9_mediadrm_data_file:s0

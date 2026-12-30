@@ -7,3 +7,4 @@ type sysfs_x9_sound_id, fs_type, sysfs_type;
 type x9_hidraw_device, dev_type;
 type x9_hbg_data_file, file_type, data_file_type;
 type x9_cedar_device, dev_type;
+type x9_mediadrm_data_file, file_type, data_file_type;

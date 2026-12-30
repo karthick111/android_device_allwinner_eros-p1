@@ -5,3 +5,5 @@ genfscon sysfs /devices/platform/soc/sndspdif/sound/card1/id u:object_r:sysfs_x9
 genfscon sysfs /devices/platform/soc/sndahub/sound/card2/id u:object_r:sysfs_x9_sound_id:s0
 genfscon sysfs /devices/platform/soc/sndhdmi/sound/card3/id u:object_r:sysfs_x9_sound_id:s0
 genfscon sysfs /devices/platform/soc/snddaudio0/sound/card4/id u:object_r:sysfs_x9_sound_id:s0
+genfscon sysfs /devices/platform/soc/tv0/extcon/cvbs/state u:object_r:sysfs_x9_hdmi_state:s0
+genfscon sysfs /devices/virtual/hdmi/hdmi/attr/edid u:object_r:sysfs_x9_hdmi_state:s0

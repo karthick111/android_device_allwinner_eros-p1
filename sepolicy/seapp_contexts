@@ -1,1 +1,2 @@
 user=system seinfo=platform name=com.softwinner.miracastReceiver domain=x9_miracast type=system_app_data_file
+user=_app seinfo=platform name=org.lineageos.x9display domain=x9_display_app type=app_data_file levelFrom=all

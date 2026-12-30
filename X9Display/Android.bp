@@ -2,6 +2,7 @@ android_app {
     name: "X9Display",
     srcs: ["src/**/*.java"],
     sdk_version: "current",
-    privileged: true,
+    certificate: "platform",
+    vendor: true,
     optimize: { enabled: false },
 }

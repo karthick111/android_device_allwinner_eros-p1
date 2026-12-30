@@ -36,3 +36,6 @@
 # Bluetooth remote audio
 /dev/hidraw[0-9]+                                      u:object_r:x9_hidraw_device:s0
 /data/vendor/HBG(/.*)?                                 u:object_r:x9_hbg_data_file:s0
+
+# Generic vendor HDMI display configuration helper
+/vendor/bin/dispconfig  u:object_r:vendor_dispconfig_exec:s0

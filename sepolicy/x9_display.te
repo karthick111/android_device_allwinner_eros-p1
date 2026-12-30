@@ -1,3 +1,12 @@
 type vendor_displayconfig_hwservice, hwservice_manager_type;
+type vendor_dispconfig_exec, exec_type, vendor_file_type, file_type;
 add_hwservice(hal_graphics_composer_default, vendor_displayconfig_hwservice)
-allow priv_app vendor_displayconfig_hwservice:hwservice_manager find;
+
+type x9_display_app, domain;
+app_domain(x9_display_app)
+allow x9_display_app app_api_service:service_manager find;
+binder_call(x9_display_app, gpuservice)
+hwbinder_use(x9_display_app)
+binder_call(x9_display_app, hal_graphics_composer_default)
+allow x9_display_app vendor_displayconfig_hwservice:hwservice_manager find;
+allow x9_display_app vendor_dispconfig_exec:file { rx_file_perms execute_no_trans };

@@ -9,7 +9,10 @@ allow x9_miracast system_app_data_file:lnk_file create_file_perms;
 allow x9_miracast app_api_service:service_manager find;
 allow x9_miracast system_api_service:service_manager find;
 binder_call(x9_miracast, gpuservice)
+allow x9_miracast audioserver_service:service_manager find;
 allow x9_miracast wifip2p_service:service_manager find;
+allow x9_miracast input_device:dir r_dir_perms;
+allow x9_miracast sunxi_soc_info_device:chr_file r_file_perms;
 
 # The stock player opens the Cedar engine directly. Preserve existing clients
 # when assigning the engine its own label.

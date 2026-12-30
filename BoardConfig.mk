@@ -40,12 +40,11 @@ BOARD_RAMDISK_OFFSET := 0x03000000
 BOARD_TAGS_OFFSET := 0x00000100
 BOARD_MKBOOTIMG_ARGS := --header_version 2 --kernel_offset 0x00080000 --ramdisk_offset 0x03000000 --second_offset 0x00f00000 --tags_offset 0x00000100 --dtb_offset 0x04000000
 
-# Build the ARM64 kernel and retain the tested X9 board DTB.
+# Package the source-built X9 DTB in the boot header v2 DTB section.
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_SOURCE := kernel/allwinner/4.9
 TARGET_KERNEL_CONFIG := x9_defconfig
 BOARD_KERNEL_IMAGE_NAME := Image
-BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/dtb
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.sun50iw9p1
 

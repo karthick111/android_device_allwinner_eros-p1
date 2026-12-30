@@ -1,2 +1,3 @@
 type vendor_displayconfig_hwservice, hwservice_manager_type;
+add_hwservice(hal_graphics_composer_default, vendor_displayconfig_hwservice)
 allow priv_app vendor_displayconfig_hwservice:hwservice_manager find;

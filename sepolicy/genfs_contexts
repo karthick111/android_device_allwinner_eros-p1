@@ -7,3 +7,5 @@ genfscon sysfs /devices/platform/soc/sndhdmi/sound/card3/id u:object_r:sysfs_x9_
 genfscon sysfs /devices/platform/soc/snddaudio0/sound/card4/id u:object_r:sysfs_x9_sound_id:s0
 genfscon sysfs /devices/platform/soc/tv0/extcon/cvbs/state u:object_r:sysfs_x9_hdmi_state:s0
 genfscon sysfs /devices/virtual/hdmi/hdmi/attr/edid u:object_r:sysfs_x9_hdmi_state:s0
+genfscon sysfs /devices/platform/gpio_sw.0/gpio_sw/PH5/light u:object_r:sysfs_x9_led:s0
+genfscon sysfs /devices/virtual/thermal/thermal_zone0/temp u:object_r:sysfs_thermal:s0

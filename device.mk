@@ -142,7 +142,8 @@ PRODUCT_PACKAGES += \
     X9Recents \
     X9Display \
     x9_display_margin \
-    x9_ir_tv
+    x9_ir_tv \
+    x9_led
 
 # System properties
 PRODUCT_PROPERTY_OVERRIDES += \

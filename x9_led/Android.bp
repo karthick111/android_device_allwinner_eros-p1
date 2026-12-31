@@ -1,0 +1,7 @@
+cc_binary {
+    name: "x9_led",
+    vendor: true,
+    srcs: ["x9_led.c"],
+    init_rc: ["x9_led.rc"],
+    cflags: ["-Wall", "-Werror"],
+}

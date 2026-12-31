@@ -42,3 +42,6 @@
 
 # Widevine L3 provisioning data
 /data/vendor/mediadrm(/.*)?                            u:object_r:x9_mediadrm_data_file:s0
+
+# X9 Front-Panel LED indicator
+/vendor/bin/x9_led      u:object_r:x9_led_exec:s0

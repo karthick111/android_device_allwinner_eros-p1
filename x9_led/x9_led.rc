@@ -1,0 +1,4 @@
+service x9_led /vendor/bin/x9_led
+    class late_start
+    user root
+    group input

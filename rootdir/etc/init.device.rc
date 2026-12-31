@@ -67,9 +67,6 @@ on property:sys.boot_completed=1
     write /sys/devices/platform/soc/sdc2/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/nr_requests 128
     write /sys/devices/platform/soc/sdc2/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler noop
     write /sys/devices/platform/soc/sdc2/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/read_ahead_kb 128
-    write /proc/sys/vm/swappiness 100
-    write /proc/sys/vm/dirty_background_ratio 5
-    write /proc/sys/vm/dirty_ratio 10
     write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor schedutil
     write /sys/class/thermal/thermal_zone0/policy power_allocator
     setprop sys.drop_cache 1

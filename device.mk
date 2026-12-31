@@ -116,6 +116,7 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/fstab.sun50iw9p1:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sun50iw9p1 \
     $(DEVICE_PATH)/rootdir/etc/init.common.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.common.rc \
     $(DEVICE_PATH)/rootdir/etc/init.device.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.device.rc \
+    $(DEVICE_PATH)/rootdir/etc/init.zram.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.zram.rc \
     $(DEVICE_PATH)/rootdir/etc/init.sun50iw9p1.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.sun50iw9p1.rc \
     $(DEVICE_PATH)/rootdir/etc/init.sun50iw9p1.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.sun50iw9p1.usb.rc \
     $(DEVICE_PATH)/rootdir/etc/ueventd.sun50iw9p1.rc:$(TARGET_COPY_OUT_VENDOR)/ueventd.rc
